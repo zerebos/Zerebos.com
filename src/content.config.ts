@@ -12,10 +12,14 @@ const blog = defineCollection({
         draft: z.boolean().default(false),
         tags: z.array(z.string()).default([]),
         primaryTag: z.string().optional(), // shown after `Blog` in the post's breadcrumb
-        banner: image().optional()
+        banner: image().optional(),
+        bannerVideo: z.string().optional(), // a YouTube video ID, embedded in place of the banner image
     }).refine((data) => !data.primaryTag || data.tags.includes(data.primaryTag), {
         message: "primaryTag must be one of the post's tags",
         path: ["primaryTag"],
+    }).refine((data) => !data.banner || !data.bannerVideo, {
+        message: "banner and bannerVideo can't both be set",
+        path: ["bannerVideo"],
     })
 });
 

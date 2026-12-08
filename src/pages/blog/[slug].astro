@@ -29,7 +29,7 @@ const canonical = new URL(`/blog/${post.id}`, Astro.site ?? SITE_URL).toString()
   description={post.data.blurb}
   ogType="article"
   publishedTime={post.data.date}
-  ogImage={post.data.banner}
+  ogImage={post.data.bannerVideo ? `https://i.ytimg.com/vi/${post.data.bannerVideo}/maxresdefault.jpg` : post.data.banner}
   author={PSEUDONYM}
   size="large"
 >
@@ -44,7 +44,17 @@ const canonical = new URL(`/blog/${post.id}`, Astro.site ?? SITE_URL).toString()
       titleTransitionName={`post-title-${post.id}`}
     />
 
-    {post.data.banner && (
+    {post.data.bannerVideo ? (
+      <div class="post-banner post-banner-video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${post.data.bannerVideo}`}
+          title={post.data.title}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+    ) : post.data.banner && (
       <Image
         src={post.data.banner}
         class="post-banner"
