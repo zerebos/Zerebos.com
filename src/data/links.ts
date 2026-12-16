@@ -1,5 +1,6 @@
 import blockcatcherIcon from "../assets/projects/icons/blockcatcher.png";
 import betterdiscordIcon from "../assets/projects/icons/betterdiscord.png";
+import zincIcon from "../assets/projects/icons/zinc.webp";
 import mastodonIcon from "../assets/icons/mastodon.svg";
 import steamIcon from "../assets/icons/steam.svg";
 import type {ImageMetadata} from "astro";
@@ -40,6 +41,7 @@ export default {
         {
             label: "Featured Projects",
             links: [
+                {label: "Zinc", href: "https://zincterminal.dev/", icon: zincIcon},
                 {label: "BetterDiscord", href: "https://betterdiscord.app/", icon: betterdiscordIcon},
                 {label: "Block Catcher", href: "http://zerebos.github.io/BlockCatcher/", icon: blockcatcherIcon}
             ]
