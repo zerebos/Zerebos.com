@@ -5,77 +5,91 @@ blurb: A precise, native terminal for Windows.
 icon: ../../assets/projects/icons/zinc.webp
 repo: zerebos/zinc
 website: https://zincterminal.dev
-websiteLabel: Try the alpha
+websiteLabel: Download Zinc
 banner: ../../assets/projects/images/zinc.webp
 tags: ["csharp", "winui", "libghostty"]
+# TODO: Expand the development stories when I'm up for it.
+# - What did I miss from macOS and Linux when I came back to Windows?
+# - Which rendering or accessibility detail took more work than I expected?
+# - Walk through one WinUI or Win2D bug and how I tracked it down.
 ---
 
-Zinc is a terminal for Windows, built on libghostty, the same terminal core that powers [Ghostty](https://ghostty.org). The core handles the hard parts of being a terminal, like parsing escape sequences, keeping scrollback, and reflowing text. Everything around it, from the window to the settings to every button, is Zinc's own, written as a native WinUI 3 app.
+Zinc is a native Windows terminal I built with C# and WinUI 3. It uses libghostty, the same terminal core that powers [Ghostty](https://ghostty.org).
 
-Its tagline is "Every cell, exactly right." It's in public alpha, free, and you can [download it](https://zincterminal.dev/#install) today. The source isn't public yet, but it's on its way under the Apache 2.0 license.
+I released [Zinc 0.1.0](/blog/meet-zinc-every-cell-exactly-right), the first stable version, on December 8, 2026. You can [download it for free](https://zincterminal.dev/#install) or [grab the source on GitHub](https://github.com/zerebos/zinc). It's open source under the Apache 2.0 license.
 
 ## Where it started
 
-Zinc didn't start out as its own terminal. It started as a way to help bring Ghostty to Windows, so libghostty-vt, Ghostty's terminal core as a C library built from Zig, was the starting point and not a choice made later. What was left to choose was everything around it: the windows, the tabs, the settings, the input, and the language to write them in.
+I originally wanted to help bring Ghostty to Windows. That made at least one decision easy. I'd be using `libghostty-vt`, the C library built from Ghostty's Zig code. I still had to figure out how to handle windows, tabs, settings, and input, and even what language to write it all in.
 
-Then two things happened. The Ghostty for Windows effort was paused, and I realized that no terminal on Windows worked the way I wanted while also feeling at home on Windows. After years with modern terminals on macOS and Linux, Windows Terminal and the rest left me a little jealous. So I kept going, with one goal: a terminal that feels native to Windows while still feeling modern.
+Then the [Windows port was put on hold](https://github.com/ghostty-org/ghostty/discussions/2563#discussioncomment-18856338). I'd spent years using modern terminals on macOS and Linux, and every time I came back to Windows I was a little jealous. I wanted some of the things I'd gotten used to on those platforms in an app that felt at home on Windows. So I kept going.
 
-The first commit landed on September 25, 2026. Testers had their first build a week later, and it's had a steady stream of them since, each with its own changelog.
+I made the first commit on September 25, 2026. A week later, a handful of friends already had the first build to play with.
 
 ## Phantom, Phosphor, Zinc
 
 The project went through three names in its first week.
 
-It started as **Phantom**, a nod to Ghostty, since it was meant to be part of Ghostty's story on Windows. Once it became its own terminal, I wanted a name that stood on its own.
+I called it **Phantom** at first as a nod to Ghostty. That made a lot more sense when I was still working on a Ghostty port.
 
-The next day it became **Phosphor**, after the glowing coating on the inside of old CRT screens. That's also where the green, lit-cell look came from. The problem was that roughly half the developers I showed it to immediately thought of Phosphor Icons, so the name kept confusing people.
+The next day it became **Phosphor**, after the glowing coating on the inside of old CRT screens. That's where the green, lit-cell look came from. Unfortunately, about half the developers I showed it to immediately thought of Phosphor Icons.
 
-So I took the chemistry one step further. The green phosphor in classic monochrome monitors is copper-doped zinc sulfide, so on October 1 it became **Zinc**. The name carries the same idea without spelling it out. It paid off in a couple of other ways, too. The command-line tool that controls Zinc is `zn`, zinc's chemical symbol. And zinc sulfide is also what makes glow-in-the-dark things glow, which gave me a quiet nod back to where it all started: "Zinc: what makes ghosts glow in the dark."
+The green phosphor in classic monochrome monitors is copper-doped zinc sulfide, so on October 1 I settled on **Zinc**. That gave me a handy name for the command-line tool too, `zn`, from zinc's chemical symbol. And since zinc sulfide is also used in glow-in-the-dark toys, I still got my Ghostty reference in.
 
-The icon changed with the name. Honestly, the Phosphor icon was a poor attempt. The Zinc icon took many rounds of refining, and it ended up as a little dot matrix of literally lit cells, which is the perfect fit.
+*Zinc: what makes ghosts glow in the dark.*
+
+Honestly, the Phosphor icon was a poor attempt. It took me quite a few tries to get the Zinc icon right, but I ended up with a little dot matrix of literally lit cells.
 
 ## How it's being built
 
-I'll be upfront that AI is a big part of how Zinc gets built, and that changed a lot over its first few weeks.
+I used AI pretty heavily on Zinc, especially in the first few weeks.
 
-As Phantom, it was *very* heavily AI-led with minimal oversight from me. It was firmly in vibe-coding territory, where I vaguely described what I wanted and let it run. Once it became Phosphor, I got a lot more deliberate. I was still prompting, but I was specific about the architecture, the tech, and the design patterns, and I reviewed the code and had Claude iterate on whatever I thought needed changing.
+With Phantom I was firmly in vibe-coding territory. I'd vaguely describe what I wanted and let Claude run with it. By the time I got to Phosphor, I was picking the architecture, the tech, and the design patterns myself. I'd review the code and have Claude iterate on whatever I thought needed changing.
 
-Once it became Zinc, and I knew I wanted it to be public, and to be good, I got much more hands-on. Now I'm at minimum reading, cleaning up, and testing every change before *I* commit it, never the agent. Some changes I write entirely myself, and some I mix, where I start a piece and Claude finishes it, or Claude drafts it and I refine it. The workflow I use for that, with its writing rules and its review steps, came straight out of this project.
+Once I knew I wanted to release Zinc, I got a lot more hands-on. Some changes I write entirely myself. Sometimes I'll start something and have Claude finish it, or the other way around. Either way, I read, clean up, and test every change before *I* commit it. The [rules I use when working with AI](https://github.com/zerebos/zinc/blob/main/AI_POLICY.md) grew out of this project.
 
-The one thing that's been intentional from the very start is the UI and UX. Zinc follows Windows wherever it can, and deviates only where I think the experience can be better. WinUI 3 is already fairly accessible, but Zinc's settings try to go further than Windows' own by improving the way expanders and folds interact with screen readers.
+I've been picky about the UI from day one. I generally stick to Windows conventions, though there are a few places where I think I can improve on them. In Settings, for example, I've put extra work into how screen readers handle expanding and collapsing sections.
 
 ## How it works
-
-Zinc has three main layers, each doing the job it's best at.
 
 - **libghostty** is Ghostty's terminal core, called from C#. It does the parsing, keeps the screen and its scrollback, handles selection, and encodes your keys and mouse for the program you're running.
 - **ConPTY** is how Windows runs a shell inside a terminal. Zinc ships the newer ConPTY from Windows Terminal, and falls back to the one built into Windows.
 - **Win2D** draws the screen. Each glyph is drawn once into an atlas and then copied into its cell, so every character sits exactly on the grid.
 
 ### Every cell, exactly right
-Most terminals trust the font to draw box lines, blocks, and Powerline shapes, and most fonts only line up at their default size and spacing. Zinc draws those characters itself, cell by cell, using Ghostty's own sprite drawing. Lines reach the edge of their cells, so they meet their neighbors exactly, even with extra line height, and Powerline prompts work without a patched font.
+If you've ever bumped up the line height in your terminal and ended up with gaps in the vertical lines of a box, you'll understand the tagline.
 
-### Settings that explain themselves
-Zinc is configured with a `config.toml` file, but you never have to open it. The Settings window has over a hundred settings, each explained in plain words, with a live preview as you change them. Every change is written to the file right away, touching only that line, and one click undoes everything since you opened the window. If that sounds a lot like [Ghostty Config](/projects/ghostty-config), it's not a coincidence.
+Zinc uses Ghostty's sprite drawing code to draw box lines, blocks, and Powerline shapes directly in each cell. The lines go all the way to the edges even with extra spacing, and you can use Powerline prompts without a patched font.
+
+### Settings
+Having already built [Ghostty Config](/projects/ghostty-config), I was pretty sure I didn't want to dig through a config file to change a single setting in my own terminal.
+
+Zinc still uses `config.toml`, but every setting has a control in the UI and you can preview changes as you make them. Zinc writes each change straight to the file, touching only the line it needs to. If you get carried away, you can undo everything you've changed since opening Settings in one click.
 
 ### Native to Windows
-Zinc looks and behaves like the rest of your desktop. It takes on your wallpaper's tint with Mica on Windows 11, keeps running in the notification area, and has a quick terminal on a global hotkey. It also finds your shells on its own, including PowerShell, Command Prompt, WSL, Git Bash, MSYS2, the Visual Studio developer shells, and even SSH. Panes slide into place when you split, close, or move them, and turn the animations off when Windows' own animation effects are off.
+Zinc picks up your wallpaper's tint with Mica on Windows 11, runs in the notification area, and lets you pull up a quick terminal with a global hotkey. It automatically finds installed shells, WSL distributions, and even the Visual Studio developer shells.
 
-### Built for real work
-Workspaces group a project's tabs and splits, and reopen where you left them. Shell integration works with PowerShell, Command Prompt, bash, zsh, fish, nushell, and elvish, and marks each command in the gutter so a failure stands out before you read a line. When something finishes, fails, or needs you while it's out of view, Zinc says so in plain words, like "Tests failed (exit 1) in workspace 2." And the `zn` command line can drive all of it from a script.
+Panes slide into place when you split, close, or move them. If you've turned off animations in Windows, Zinc skips them too.
+
+### Workspaces and shell integration
+I use Zinc as my daily driver on Windows. I can keep a project's tabs and splits together in a workspace and pick up where I left off the next time I open Zinc.
+
+Shell integration marks each command in the gutter so it's easy to spot a failure. If I've switched to another workspace in the meantime, I get a notification like "Tests failed (exit 1) in workspace 2." You can also script the whole layout with `zn`.
 
 ## What fought back
 
-Plenty, but not the part I expected. Calling libghostty from C# turned out to be one of the easier pieces. The hard parts were mostly the Windows side.
+Calling libghostty from C# turned out to be one of the easier parts, which surprised me. Most of the trouble I ran into was on the Windows side.
 
 - **WinUI.** When WinUI fails, it often gives no real diagnostics and no way to recover. Its render loop has bottlenecks of its own, and because it's woven so deeply into Windows, other programs running on the machine can slow it down too.
 - **Win2D.** Canvas lifetimes caused terminals to freeze mid-render, with nothing on screen to say why.
-- **ConPTY.** The classic ConPTY problems, like delays on large writes and limited throughput.
+- **ConPTY.** I ran into delays on large writes and had trouble getting output through fast enough.
 
 ## Lit Cell
 
-Zinc ships with two color schemes of its own, [Lit Cell](https://zincterminal.dev/lit-cell) and Lit Cell Light. They're built around an old phosphor screen, like the name: a near-black background with a faint green cast, mint phosphor green, warm amber, and soft, readable pastels. The light version keeps the same hues, deepened for a pale background. For the full retro look, Zinc also ships its own shaders, like scanlines, a curved CRT monitor, and a one-color phosphor screen in Lit Cell's green.
+Zinc ships with two color schemes of its own, [Lit Cell](https://zincterminal.dev/lit-cell) and Lit Cell Light. For the dark version I went back to those old phosphor screens. The background is almost black with just a hint of green, and I paired the mint green with warm amber and soft pastels. For the light version I deepened the same colors so they'd be readable on a pale background.
+
+You can go a little further with the CRT look, too. Zinc comes with shaders for scanlines, screen curvature, and even a monochrome display in Lit Cell green.
 
 ![Lit Cell in a terminal: a Powerline prompt, a colored ls listing, a git diff, and failing test output, above the scheme's 16-color palette](../../assets/projects/images/zinc/lit-cell.webp)
 
-They aren't just for Zinc. [Lit Cell's repo](https://github.com/zerebos/lit-cell) has ports for Ghostty, Windows Terminal, Alacritty, kitty, WezTerm, iTerm2, Konsole, foot, and VS Code.
+[Lit Cell's repo](https://github.com/zerebos/lit-cell) has ports for Ghostty, Windows Terminal, Alacritty, kitty, WezTerm, iTerm2, Konsole, foot, and VS Code.
